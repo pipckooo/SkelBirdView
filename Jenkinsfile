@@ -1,16 +1,3 @@
-// Source - https://stackoverflow.com/a/65137418
-// Posted by Assault72
-// Retrieved 2026-12-01, License - CC BY-SA 4.0
-
-def showSystemVariables(){    
-   if(isUnix()){
-     sh 'env'
-   } else {
-     bat 'set'
-   }
-}
-
-
 pipeline {
     agent any
     environment {
@@ -20,6 +7,8 @@ pipeline {
             DB_HOST = credentials('BIRDWATCHING_DB_HOST')
             AWS_ACCESS_KEY = credentials('AWS_ACCESS_KEY')
             AWS_SECRET_KEY = credentials('AWS_SECRET_KEY')
+            AWS_ACCESS_KEY_ID = credentials('AWS_ACCESS_KEY')
+            AWS_SECRET_ACCESS_KEY = credentials('AWS_SECRET_KEY')
             S3_BUCKET = credentials('BIRDWATCHING_S3_BUCKET')
             SERVER1 = credentials('SERVER1')
             SERVER2 = credentials('SERVER2')
@@ -36,18 +25,6 @@ pipeline {
                 }
             }
     }    
-        stage("Execute Ansible pipeline for DB") {
-            steps {
-                ansiblePlaybook credentialsId: 'jenkins-key',
-                                disableHostKeyChecking: true,
-                                inventory: 'playbooks/vars/inventory-aws_ec2.yml',
-                                playbook: 'playbooks/database.yml'
-            }
-        }
-// Source - https://stackoverflow.com/a/65137418
-// Posted by Assault72
-// Retrieved 2026-12-01, License - CC BY-SA 4.0
-
 
         stage("Execute Ansible pipeline for web-servers") {
             steps {
