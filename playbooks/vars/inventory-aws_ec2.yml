@@ -4,6 +4,9 @@ plugin: aws_ec2
 regions:
   - eu-north-1
 
+aws_access_key: "{{ lookup('env', 'AWS_ACCESS_KEY') }}"
+aws_secret_key: "{{ lookup('env', 'AWS_SECRET_KEY') }}"
+
 hostnames:
   - private-ip-address
 
