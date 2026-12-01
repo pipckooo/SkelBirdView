@@ -16,6 +16,9 @@ resource "aws_instance" "load-balancer" {
   tags = {
     Name      = var.lb_name
     ManagedBy = "Terraform"
+    machine_purpose = "load-balancer"
+    environment = "dev"
+    application = "birdwatching"
   }
 }
 
@@ -39,6 +42,9 @@ resource "aws_instance" "web" {
   tags = {
     Name      = "${var.web_name}-${count.index}"
     ManagedBy = "Terraform"
+    machine_purpose = "web-server"
+    environment = "dev"
+    application = "birdwatching"
   }
 }
 
@@ -60,5 +66,8 @@ resource "aws_instance" "database" {
   tags = {
     Name      = var.db_name
     ManagedBy = "Terraform"
+    machine_purpose = "database"
+    environment = "dev"
+    application = "birdwatching"
   }
 }
