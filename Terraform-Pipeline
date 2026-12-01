@@ -3,7 +3,7 @@ pipeline {
     stages {
         stage('Checkout') {
             steps {
-                git branch: 'SKEL-4-dynamic-inventory', url: 'https://github.com/pipckooo/SkelBirdView'
+                git branch: 'main', url: 'https://github.com/pipckooo/SkelBirdView'
             }
         }
 
