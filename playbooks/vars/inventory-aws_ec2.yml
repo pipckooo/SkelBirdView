@@ -17,5 +17,7 @@ include_filters:
 
 leading_separator: false
 
-keyed_groups:
-  - key: ec2_tags.machine_purpose
+groups:
+  webservers: ec2_tags.machine_purpose == 'web-server'
+  loadbalancers: ec2_tags.machine_purpose == 'load-balancer'
+  databases: ec2_tags.machine_purpose == 'database'

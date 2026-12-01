@@ -14,13 +14,13 @@ pipeline {
             BIRDWATCHING_CERTBOT_CERT = credentials('BIRDWATCHING_CERTBOT_CERT')
             BIRDWATCHING_CERTBOT_KEY = credentials('BIRDWATCHING_CERTBOT_KEY')
         }
-// 
+
     stages {
         stage("Execute Ansible pipeline for DB") {
             steps {
                 ansiblePlaybook credentialsId: 'jenkins-key',
                                 disableHostKeyChecking: true,
-                                inventory: 'playbooks/vars/hosts.yml',
+                                inventory: 'playbooks/vars/inventory-aws_ec2.yml',
                                 playbook: 'playbooks/database.yml'
             }
         }
@@ -29,7 +29,7 @@ pipeline {
             steps {
                 ansiblePlaybook credentialsId: 'jenkins-key',
                                 disableHostKeyChecking: true,
-                                inventory: 'playbooks/vars/hosts.yml',
+                                inventory: 'playbooks/vars/inventory-aws_ec2.yml',
                                 playbook: 'playbooks/web-servers.yml'
             }
         }
@@ -38,7 +38,7 @@ pipeline {
             steps {
                 ansiblePlaybook credentialsId: 'jenkins-key',
                                 disableHostKeyChecking: true,
-                                inventory: 'playbooks/vars/hosts.yml',
+                                inventory: 'playbooks/vars/inventory-aws_ec2.yml',
                                 playbook: 'playbooks/load-balancer.yml'
             }
         }
