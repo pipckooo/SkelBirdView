@@ -17,6 +17,16 @@ pipeline {
             BIRDWATCHING_CERTBOT_KEY = credentials('BIRDWATCHING_CERTBOT_KEY')
         }
     stages {
+        stage("checkout") {
+            def jsonString = AWS_ACCESS_KEY_ID
+            def jsonObj = readJSON text: jsonString
+            AWS_ACCESS_KEY_ID = jsonObj['AWS_ACCESS_KEY']
+
+            def jsonString = AWS_SECRET_ACCESS_KEY
+            def jsonObj = readJSON text: jsonString
+            AWS_SECRET_ACCESS_KEY = jsonObj['AWS_SECRET_KEY']
+
+        }
         stage("Execute Ansible pipeline for web-servers") {
             steps {
                 ansiblePlaybook credentialsId: 'jenkins-key',
