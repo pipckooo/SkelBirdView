@@ -7,8 +7,7 @@ pipeline {
             DB_HOST = credentials('BIRDWATCHING_DB_HOST')
             AWS_ACCESS_KEY = credentials('AWS_ACCESS_KEY')
             AWS_SECRET_KEY = credentials('AWS_SECRET_KEY')
-            AWS_ACCESS_KEY_ID = credentials('AWS_ACCESS_KEY')
-            AWS_SECRET_ACCESS_KEY = credentials('AWS_SECRET_KEY')
+            AWS_DEFAULT_REGION = 'eu-north-1'
             S3_BUCKET = credentials('BIRDWATCHING_S3_BUCKET')
             SERVER1 = credentials('SERVER1')
             SERVER2 = credentials('SERVER2')
@@ -17,20 +16,6 @@ pipeline {
             BIRDWATCHING_CERTBOT_KEY = credentials('BIRDWATCHING_CERTBOT_KEY')
         }
     stages {
-        stage("checkout") {
-            steps {
-                script {
-                    def jsonAccessKeyId = AWS_ACCESS_KEY_ID
-                    def jsonObjAccessKeyId = readJSON text: jsonAccessKeyId
-                    AWS_ACCESS_KEY_ID = jsonObjAccessKeyId['AWS_ACCESS_KEY']
-
-                    def jsonSecretAccessKey = AWS_SECRET_ACCESS_KEY
-                    def jsonObjSecretAccessKey = readJSON text: jsonSecretAccessKey
-                    AWS_SECRET_ACCESS_KEY = jsonObjSecretAccessKey['AWS_SECRET_KEY']
-                }
-            }
-
-
         }
         stage("Execute Ansible pipeline for web-servers") {
             steps {
