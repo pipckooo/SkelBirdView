@@ -1,5 +1,5 @@
 - name: Set up load-balancer
-  hosts: load_balancers
+  hosts: loadbalancers
   become: true
 
   tasks:
