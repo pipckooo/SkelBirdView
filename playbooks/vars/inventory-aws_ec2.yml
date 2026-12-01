@@ -1,0 +1,21 @@
+---
+plugin: aws_ec2
+
+regions:
+  - eu-north-1
+
+hostnames:
+  - private-ip-address
+
+include_filters:
+  - tag:machine_purpose:
+      - web-server
+      - load-balancer
+      - database
+    tag:environment: dev
+    tag:application: birdwatching
+
+leading_separator: false
+
+keyed_groups:
+  - key: ec2_tags.machine_purpose
