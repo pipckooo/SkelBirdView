@@ -18,13 +18,18 @@ pipeline {
         }
     stages {
         stage("checkout") {
-            def jsonAccessKeyId = AWS_ACCESS_KEY_ID
-            def jsonObjAccessKeyId = readJSON text: jsonAccessKeyId
-            AWS_ACCESS_KEY_ID = jsonObjAccessKeyId['AWS_ACCESS_KEY']
+            steps {
+                script {
+                    def jsonAccessKeyId = AWS_ACCESS_KEY_ID
+                    def jsonObjAccessKeyId = readJSON text: jsonAccessKeyId
+                    AWS_ACCESS_KEY_ID = jsonObjAccessKeyId['AWS_ACCESS_KEY']
 
-            def jsonSecretAccessKey = AWS_SECRET_ACCESS_KEY
-            def jsonObjSecretAccessKey = readJSON text: jsonSecretAccessKey
-            AWS_SECRET_ACCESS_KEY = jsonObjSecretAccessKey['AWS_SECRET_KEY']
+                    def jsonSecretAccessKey = AWS_SECRET_ACCESS_KEY
+                    def jsonObjSecretAccessKey = readJSON text: jsonSecretAccessKey
+                    AWS_SECRET_ACCESS_KEY = jsonObjSecretAccessKey['AWS_SECRET_KEY']
+                }
+            }
+
 
         }
         stage("Execute Ansible pipeline for web-servers") {
