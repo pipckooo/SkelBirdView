@@ -1,3 +1,16 @@
+// Source - https://stackoverflow.com/a/65137418
+// Posted by Assault72
+// Retrieved 2026-12-01, License - CC BY-SA 4.0
+
+def showSystemVariables(){    
+   if(isUnix()){
+     sh 'env'
+   } else {
+     bat 'set'
+   }
+}
+
+
 pipeline {
     agent any
     environment {
@@ -15,6 +28,14 @@ pipeline {
             BIRDWATCHING_CERTBOT_KEY = credentials('BIRDWATCHING_CERTBOT_KEY')
         }
 
+    stage('1. Show all variables'){
+        steps {
+            script{            
+                showSystemVariables()
+            }
+        }
+    } 
+    
     stages {
         stage("Execute Ansible pipeline for DB") {
             steps {
@@ -24,6 +45,10 @@ pipeline {
                                 playbook: 'playbooks/database.yml'
             }
         }
+// Source - https://stackoverflow.com/a/65137418
+// Posted by Assault72
+// Retrieved 2026-12-01, License - CC BY-SA 4.0
+
 
         stage("Execute Ansible pipeline for web-servers") {
             steps {
