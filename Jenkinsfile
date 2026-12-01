@@ -16,16 +16,7 @@ pipeline {
             BIRDWATCHING_CERTBOT_CERT = credentials('BIRDWATCHING_CERTBOT_CERT')
             BIRDWATCHING_CERTBOT_KEY = credentials('BIRDWATCHING_CERTBOT_KEY')
         }
-
     stages {
-        stage('1. Show all variables'){
-            steps {
-                script{            
-                    showSystemVariables()
-                }
-            }
-    }    
-
         stage("Execute Ansible pipeline for web-servers") {
             steps {
                 ansiblePlaybook credentialsId: 'jenkins-key',
