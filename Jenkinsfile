@@ -16,6 +16,14 @@ pipeline {
             BIRDWATCHING_CERTBOT_KEY = credentials('BIRDWATCHING_CERTBOT_KEY')
         }
     stages {
+        stage("Execute Ansible pipeline for DB") {
+            steps {
+                ansiblePlaybook credentialsId: 'jenkins-key',
+                                disableHostKeyChecking: true,
+                                inventory: 'playbooks/vars/inventory-aws_ec2.yml',
+                                playbook: 'playbooks/database.yml'
+            }
+        }
         stage("Execute Ansible pipeline for web-servers") {
             steps {
                 ansiblePlaybook credentialsId: 'jenkins-key',
