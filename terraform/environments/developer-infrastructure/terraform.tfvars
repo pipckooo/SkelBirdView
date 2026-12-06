@@ -25,15 +25,18 @@ ssm_sg_name = "ssm-sg-dev-infra"
 
 
 # Variables for application infrastructure
-jenkins_instance_type = "c7i-flex.large"
+jenkins_instance_type = "t3.micro"
 jenkins_disk_size = 75
-jenkins_name = "Jenkins-Server-Test"
+jenkins_name = "Jenkins-Server-Dev-Infra"
 jenkins_role_name = "Jenkins-Role-Test"
 jenkins_profile_name = "Jenkins-Profile-Test"
 jenkins_policy_name = "Jenkins-Policy-Test"
 
 consul_instance_type = "t3.micro"
-consul_name = "Consul-Server-Test"
+consul_name = "Consul-Server-Dev-Infra"
 consul_role_name = "Consul-Role-Test"
 consul_profile_name = "Consul-Profile-Test"
 consul_policy_name = "Consul-Policy-Test"
+
+environment = "dev"
+application_name = "birdwatching"

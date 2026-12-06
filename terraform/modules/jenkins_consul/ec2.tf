@@ -17,10 +17,12 @@ resource "aws_instance" "jenkins" {
     encrypted = true
     delete_on_termination = true
   }
-
   tags = {
     Name      = var.jenkins_name
     ManagedBy = "Terraform"
+    machine_purpose = "jenkins-server"
+    environment = var.environment
+    application = var.application_name
   }
 }
 
@@ -40,5 +42,8 @@ resource "aws_instance" "consul" {
   tags = {
     Name      = var.consul_name
     ManagedBy = "Terraform"
+    machine_purpose = "consul-server"
+    environment = var.environment
+    application = var.application_name
   }
 }

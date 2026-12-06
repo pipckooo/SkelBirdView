@@ -95,3 +95,9 @@ variable "consul_profile_name" {
 variable "consul_policy_name" {
   type = string
 }
+variable "environment" {
+  type = string
+}
+variable "application_name" {
+  type = string
+}

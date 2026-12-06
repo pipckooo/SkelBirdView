@@ -51,5 +51,8 @@ module "jenkins_consul" {
   consul_policy_name = var.consul_policy_name
 
   dev_infra_vpc_id = module.networking.vpc_id
+  environment = var.environment
+  application_name = var.application_name
+  
 
 }
