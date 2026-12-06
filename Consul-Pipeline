@@ -14,10 +14,11 @@ pipeline {
                                 playbook: 'playbooks/consul-server.yml'
             }
         }
+    }
     post { 
         always { 
             cleanWs()
         }
     }
-    }
+    
 }
