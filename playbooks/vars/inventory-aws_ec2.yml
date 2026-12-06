@@ -15,6 +15,7 @@ include_filters:
       - web-server
       - load-balancer
       - database
+      - consul-server
     tag:environment: dev
     tag:application: birdwatching
 
@@ -24,3 +25,4 @@ groups:
   webservers: ec2_tags.machine_purpose == 'web-server'
   loadbalancers: ec2_tags.machine_purpose == 'load-balancer'
   databases: ec2_tags.machine_purpose == 'database'
+  consulservers: ec2_tags.machine_purpose == 'consul-server'
