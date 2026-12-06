@@ -1,6 +1,6 @@
 ---
 - name: Configure consul server
-  hosts: consul_servers
+  hosts: consulservers
   become: true
   tasks:
   - name: Create consul system group
