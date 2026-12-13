@@ -27,9 +27,9 @@ module "networking" {
 
 }
 
-module "jenkins_consul" {
+module "jenkins" {
 
-  source = "../../modules/jenkins_consul"
+  source = "../../modules/jenkins"
 
   region = var.region
 
@@ -42,17 +42,8 @@ module "jenkins_consul" {
   jenkins_profile_name = var.jenkins_profile_name
   jenkins_policy_name = var.jenkins_policy_name
 
-  consul_ami = data.aws_ami.golden-image.id
-  consul_instance_type = var.consul_instance_type
-  consul_subnet_id = module.networking.private_subnet
-  consul_name = var.consul_name
-  consul_role_name = var.consul_role_name
-  consul_profile_name = var.consul_name
-  consul_policy_name = var.consul_policy_name
-
   dev_infra_vpc_id = module.networking.vpc_id
   environment = var.environment
   application_name = var.application_name
-  
-
+  jenkins_cidr_ipv4 = var.jenkins_cidr_ipv4
 }

@@ -32,11 +32,9 @@ jenkins_role_name = "Jenkins-Role-Test"
 jenkins_profile_name = "Jenkins-Profile-Test"
 jenkins_policy_name = "Jenkins-Policy-Test"
 
-consul_instance_type = "t3.micro"
-consul_name = "Consul-Server-Dev-Infra"
-consul_role_name = "Consul-Role-Test"
-consul_profile_name = "Consul-Profile-Test"
-consul_policy_name = "Consul-Policy-Test"
+
 
 environment = "dev"
 application_name = "birdwatching"
+jenkins_cidr_ipv4 = "10.5.0.0/16"
+

@@ -117,3 +117,25 @@ module "route_53" {
   load_balancer_public_ip = module.application.load_balancer_public_ip
   hosted_zone_id = data.aws_route53_zone.birdwatching.zone_id
 }
+
+module "consul" {
+  source = "../../modules/consul"
+
+  region = var.region
+
+  consul_ami = data.aws_ami.golden-image.id
+  consul_instance_type = var.consul_instance_type
+  consul_subnet_id = module.networking.private_subnet
+  consul_name = var.consul_name
+
+  dev_infra_vpc_id = data.terraform_remote_state.dev_infra.outputs.vpc_id
+
+  consul_role_name = var.consul_role_name
+  consul_profile_name = var.consul_profile_name
+  consul_policy_name = var.consul_policy_name
+
+  application_name = var.application_name
+  environment = var.environment
+  consul_instances_count = var.consul_instances_count
+  consul_cidr_ipv4 = data.terraform_remote_state.dev_infra.outputs.main_vpc_cidr
+}

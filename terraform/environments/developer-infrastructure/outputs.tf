@@ -1,9 +1,5 @@
 output "jenkins_security_group_id" {
-  value = module.jenkins_consul.jenkins_security_group_id
-}
-
-output "consul_security_group_id" {
-  value = module.jenkins_consul.consul_security_group_id
+  value = module.jenkins.jenkins_security_group_id
 }
 
 output "vpc_id" {

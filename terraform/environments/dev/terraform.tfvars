@@ -56,3 +56,13 @@ role_policy_name = "general-ec2-policy-dev"
 web_server_1_private_ip_secret_name = "SERVER1"
 web_server_2_private_ip_secret_name = "SERVER2"
 database_private_ip_secret_name = "BIRDWATCHING_DB_HOST"
+
+consul_instance_type = "t3.micro"
+consul_name = "Consul-Server-Dev-Infra"
+consul_role_name = "Consul-Role-Test"
+consul_profile_name = "Consul-Profile-Test"
+consul_policy_name = "Consul-Policy-Test"
+
+environment = "dev"
+application_name = "birdwatching"
+consul_instances_count = 3
