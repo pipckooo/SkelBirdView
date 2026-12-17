@@ -168,6 +168,3 @@ variable "application_name" {
 variable "consul_instances_count" {
   type = number
 }
-variable "jenkins_cidr_ipv4" {
-  type = string
-}
