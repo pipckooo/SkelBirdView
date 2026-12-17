@@ -62,7 +62,7 @@
 
   - name: Deploy consul server configuration
     ansible.builtin.template:
-      src: consul-server.hcl.j2
+      src: consul_server.j2
       dest: "{{ consul_config_dir }}/consul.hcl"
       owner: "{{ consul_user }}"
       group: "{{ consul_group }}"
@@ -71,7 +71,7 @@
 
   - name: Deploy consul systemd service
     ansible.builtin.template:
-      src: consul.service.j2
+      src: consul_service.j2
       dest: /etc/systemd/system/consul.service
       mode: '0644'
     notify:
