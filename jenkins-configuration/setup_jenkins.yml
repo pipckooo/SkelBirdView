@@ -36,13 +36,7 @@
         state: touch
     - name: Install java
       ansible.builtin.apt:
-        name: openjdk-21-jre
-        state: present
-        update_cache: yes
-
-    - name: Install java
-      ansible.builtin.apt:
-        name: openjdk-21-jre
+        name: openjdk-25-jre
         state: present
         update_cache: yes
 
