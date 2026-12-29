@@ -14,9 +14,6 @@ pipeline {
             SECRET_KEY = credentials('BIRDWATCHING_SECRET_KEY')
             BIRDWATCHING_CERTBOT_CERT = credentials('BIRDWATCHING_CERTBOT_CERT')
             BIRDWATCHING_CERTBOT_KEY = credentials('BIRDWATCHING_CERTBOT_KEY')
-            AWS_ACCESS_KEY = credentials('AWS_ACCESS_KEY')
-            AWS_SECRET_KEY = credentials('AWS_SECRET_KEY')
-            AWS_DEFAULT_REGION = 'eu-north-1'
             CONSUL_ENCRYPT_KEY = credentials('CONSUL_ENCRYPT_KEY')
         }
 
@@ -57,7 +54,7 @@ pipeline {
             }
         }
     }
-    
+
     post { 
         always { 
             cleanWs()
