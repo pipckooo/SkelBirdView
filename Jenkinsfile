@@ -14,8 +14,22 @@ pipeline {
             SECRET_KEY = credentials('BIRDWATCHING_SECRET_KEY')
             BIRDWATCHING_CERTBOT_CERT = credentials('BIRDWATCHING_CERTBOT_CERT')
             BIRDWATCHING_CERTBOT_KEY = credentials('BIRDWATCHING_CERTBOT_KEY')
+            AWS_ACCESS_KEY = credentials('AWS_ACCESS_KEY')
+            AWS_SECRET_KEY = credentials('AWS_SECRET_KEY')
+            AWS_DEFAULT_REGION = 'eu-north-1'
+            CONSUL_ENCRYPT_KEY = credentials('CONSUL_ENCRYPT_KEY')
         }
+
     stages {
+        stage("Execute Ansible pipeline for Consul-servers") {
+            steps {
+                ansiblePlaybook credentialsId: 'jenkins-key',
+                                disableHostKeyChecking: true,
+                                inventory: 'playbooks/vars/inventory-aws_ec2.yml',
+                                playbook: 'playbooks/consul-server.yml'
+            }
+        }
+
         stage("Execute Ansible pipeline for DB") {
             steps {
                 ansiblePlaybook credentialsId: 'jenkins-key',
@@ -24,6 +38,7 @@ pipeline {
                                 playbook: 'playbooks/database.yml'
             }
         }
+
         stage("Execute Ansible pipeline for web-servers") {
             steps {
                 ansiblePlaybook credentialsId: 'jenkins-key',
@@ -42,6 +57,7 @@ pipeline {
             }
         }
     }
+    
     post { 
         always { 
             cleanWs()

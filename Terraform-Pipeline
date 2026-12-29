@@ -1,7 +1,6 @@
 pipeline {
     agent any
     stages {
-
         stage('Terraform Init') {
             steps {
                 dir('/var/lib/jenkins/workspace/Create-EC2s dev/terraform/environments/dev/') {
