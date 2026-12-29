@@ -9,15 +9,19 @@ resource "aws_vpc_security_group_ingress_rule" "consul" {
   ip_protocol = "tcp"
 }
 
-resource "aws_vpc_security_group_ingress_rule" "consul-port" {
+resource "aws_vpc_security_group_ingress_rule" "consul-cluster" {
+  for_each = {
+    rpc     = {port = 8300, protocol = "tcp"},
+    lan_tcp = {port = 8301, protocol = "tcp"},
+    lan_udp = {port = 8301, protocol = "udp"},
+  }
+
   security_group_id = aws_security_group.consul-sg.id
+  referenced_security_group_id = aws_security_group.consul-sg.id
+  from_port = each.value.port
+  to_port   = each.value.port
+  ip_protocol = each.value.protocol
 
-  cidr_ipv4 = var.consul_cidr_ipv4
-
-  from_port = 8301
-  to_port   = 8301
-
-  ip_protocol = "tcp"
 }
 
 resource "aws_security_group" "consul-sg" {

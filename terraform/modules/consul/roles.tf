@@ -29,11 +29,6 @@ resource "aws_iam_role_policy" "consul-ec2-policy" {
     "Version": "2012-10-17",
     "Statement": [
         {
-            "Action": "ec2:*",
-            "Effect": "Allow",
-            "Resource": "*"
-        },
-        {
             "Effect": "Allow",
             "Action": [
                 "ssm:DescribeAssociation",
@@ -80,11 +75,6 @@ resource "aws_iam_role_policy" "consul-ec2-policy" {
             "Effect": "Allow",
             "Action": "secretsmanager:GetSecretValue",
             "Resource": "arn:aws:secretsmanager:eu-north-1:134553439278:secret:DatadogAgent/Production-*"
-        },
-        {
-            "Effect": "Allow",
-            "Action": "*",
-            "Resource": "*"
         }
     ]
   })

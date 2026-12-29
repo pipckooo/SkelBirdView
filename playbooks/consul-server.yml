@@ -19,6 +19,7 @@
     - name: Parse the consul variables
       ansible.builtin.set_fact:
         consul_encrypt_key: "{{ JSON_CONSUL_ENCRYPT_KEY | ansible.builtin.from_json | community.general.json_query('CONSUL_ENCRYPT_KEY') }}"
+      no_log: true
 
     - name: Create consul system group
       ansible.builtin.group:
