@@ -17,28 +17,13 @@ resource "aws_instance" "jenkins" {
     encrypted = true
     delete_on_termination = true
   }
-
   tags = {
     Name      = var.jenkins_name
     ManagedBy = "Terraform"
+    machine_purpose = "jenkins-server"
+    environment = var.environment
+    application = var.application_name
   }
 }
 
-resource "aws_instance" "consul" {
-  ami = var.consul_ami
 
-  instance_type = var.consul_instance_type
-
-  subnet_id = var.consul_subnet_id
-
-  iam_instance_profile = aws_iam_instance_profile.consul-profile.id
-
-  vpc_security_group_ids = [
-    aws_security_group.consul-sg.id
-  ]
-
-  tags = {
-    Name      = var.consul_name
-    ManagedBy = "Terraform"
-  }
-}

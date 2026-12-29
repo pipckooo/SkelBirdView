@@ -1,0 +1,104 @@
+---
+- name: Configure consul server
+  hosts: consulservers
+  become: true
+  vars:
+    consul_version: "2.1.1"
+    consul_user: "consul"
+    consul_group: "consul"
+    consul_data_dir: "/opt/consul/data"
+    consul_config_dir: "/etc/consul.d"
+    consul_log_dir: "/var/log/consul"
+    consul_datacenter: dc1
+    JSON_CONSUL_ENCRYPT_KEY: "{{ lookup('env', 'CONSUL_ENCRYPT_KEY') }}"
+    consul_bind_addr: "{{ ansible_default_ipv4.address }}"
+    consul_bootstrap_expect: 3
+    consul_retry_join: "{{ groups['consulservers'] }}"
+  tasks:
+
+    - name: Parse the consul variables
+      ansible.builtin.set_fact:
+        consul_encrypt_key: "{{ JSON_CONSUL_ENCRYPT_KEY | ansible.builtin.from_json | community.general.json_query('CONSUL_ENCRYPT_KEY') }}"
+      no_log: true
+
+    - name: Create consul system group
+      ansible.builtin.group:
+        name: "{{ consul_group }}"
+        system: true
+
+    - name: Create consul system user
+      ansible.builtin.user:
+        name: "{{ consul_user }}"
+        group: "{{ consul_group }}"
+        system: true
+        shell: /usr/sbin/nologin
+        home: "{{ consul_data_dir }}"
+        create_home: false
+
+    - name: Create consul directories
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        owner: "{{ consul_user }}"
+        group: "{{ consul_group }}"
+        mode: '0750'
+      loop:
+        - "{{ consul_data_dir }}"
+        - "{{ consul_config_dir }}"
+        - "{{ consul_log_dir }}"
+
+    - name: Download consul binary
+      ansible.builtin.get_url:
+        url: "https://releases.hashicorp.com/consul/{{ consul_version }}/consul_{{ consul_version }}_linux_amd64.zip"
+        dest: /tmp/consul.zip
+        checksum: "sha256:https://releases.hashicorp.com/consul/{{ consul_version }}/consul_{{ consul_version }}_SHA256SUMS"
+
+    - name: Install unzip
+      ansible.builtin.package:
+        name: unzip
+        state: present
+
+    - name: Extract consul binary
+      ansible.builtin.unarchive:
+        src: /tmp/consul.zip
+        dest: /usr/local/bin/
+        remote_src: true
+        mode: '0755'
+      notify: restart consul
+
+    - name: Deploy consul server configuration
+      ansible.builtin.template:
+        src: consul_server.j2
+        dest: "{{ consul_config_dir }}/consul.hcl"
+        owner: "{{ consul_user }}"
+        group: "{{ consul_group }}"
+        mode: '0640'
+      notify: restart consul
+
+    - name: Deploy consul systemd service
+      ansible.builtin.template:
+        src: consul_service.j2
+        dest: /etc/systemd/system/consul.service
+        mode: '0644'
+      notify:
+        - reload systemd
+        - restart consul
+
+    - name: Apply pending handlers
+      ansible.builtin.meta: flush_handlers
+
+    - name: Start and enable consul
+      ansible.builtin.service:
+        name: consul
+        state: started
+        enabled: true
+
+  handlers:
+    - name: reload systemd
+      ansible.builtin.systemd_service:
+        daemon_reload: true
+
+    - name: restart consul
+      ansible.builtin.systemd_service:
+        name: consul
+        state: restarted

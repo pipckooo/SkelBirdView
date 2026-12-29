@@ -1,0 +1,46 @@
+# roles/consul_server/templates/consul-server.hcl.j2
+# Consul server configuration
+datacenter = "{{ consul_datacenter }}"
+data_dir   = "{{ consul_data_dir }}"
+log_level  = "INFO"
+node_name  = "{{ inventory_hostname }}"
+server     = true
+
+# Cluster formation
+bootstrap_expect = {{ consul_bootstrap_expect }}
+retry_join = {{ consul_retry_join | to_json }}
+
+# Network binding
+bind_addr   = "{{ consul_bind_addr }}"
+client_addr = "0.0.0.0"
+
+# Encryption
+encrypt = "{{ consul_encrypt_key }}"
+
+# UI access
+ui_config {
+  enabled = true
+}
+
+# Performance tuning
+performance {
+  raft_multiplier = 1
+}
+
+# Service mesh support
+connect {
+  enabled = true
+}
+
+# DNS configuration
+ports {
+  dns   = 8600
+  http  = 8500
+  grpc  = 8502
+}
+
+# ACLs require a bootstrap token and agent/service tokens. Leave them disabled
+# in the initial deployment playbook, then enable them in a separate rollout.
+acl {
+  enabled = false
+}

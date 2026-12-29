@@ -36,13 +36,7 @@
         state: touch
     - name: Install java
       ansible.builtin.apt:
-        name: openjdk-21-jre
-        state: present
-        update_cache: yes
-
-    - name: Install java
-      ansible.builtin.apt:
-        name: openjdk-21-jre
+        name: openjdk-25-jre
         state: present
         update_cache: yes
 
@@ -82,6 +76,18 @@
       service:
         name: jenkins
         state: restarted
+    - name: Wait for Jenkins to start up
+      uri:
+        url: http://localhost:8080/login
+        status_code: 200
+        timeout: 5
+      register: jenkins_service_status
+      # Keep trying for 5 mins in 5 sec intervals
+      retries: 60
+      delay: 5
+      until: >
+        'status' in jenkins_service_status and
+        jenkins_service_status['status'] == 200
 
     - name: install plugins
       community.general.jenkins_plugin:
