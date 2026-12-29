@@ -128,7 +128,7 @@ module "consul" {
   consul_subnet_id = module.networking.private_subnet
   consul_name = var.consul_name
 
-  dev_infra_vpc_id = data.terraform_remote_state.dev_infra.outputs.vpc_id
+  vpc_id = module.networking.vpc_id
 
   consul_role_name = var.consul_role_name
   consul_profile_name = var.consul_profile_name

@@ -22,7 +22,7 @@ resource "aws_vpc_security_group_ingress_rule" "consul-port" {
 
 resource "aws_security_group" "consul-sg" {
   name   = "consul-sg"
-  vpc_id = var.dev_infra_vpc_id
+  vpc_id = var.vpc_id
 }
 
 resource "aws_vpc_security_group_ingress_rule" "consul-ssh" {

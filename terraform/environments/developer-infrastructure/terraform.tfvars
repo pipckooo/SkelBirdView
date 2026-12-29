@@ -25,7 +25,7 @@ ssm_sg_name = "ssm-sg-dev-infra"
 
 
 # Variables for application infrastructure
-jenkins_instance_type = "t2.micro"
+jenkins_instance_type = "t3.micro"
 jenkins_disk_size = 75
 jenkins_name = "Jenkins-Server-Dev-Infra"
 jenkins_role_name = "Jenkins-Role-Test"

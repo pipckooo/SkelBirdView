@@ -18,7 +18,7 @@ variable "consul_name" {
   type = string
 }
 
-variable "dev_infra_vpc_id" {
+variable "vpc_id" {
   type = string
 }
 
