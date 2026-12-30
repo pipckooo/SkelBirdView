@@ -9,7 +9,7 @@ service {
   }
 
   check {
-    http     = "http://localhost:{{ service_port }}/health"
+    tcp      = "localhost:{{ service_port }}"
     interval = "10s"
     timeout  = "3s"
   }
