@@ -138,10 +138,11 @@
         owner: consul
         group: consul
         mode: '0640'
-      notify: reload consul
 
     - name: Reload Consul before verifying the service
-      ansible.builtin.meta: flush_handlers
+      ansible.builtin.systemd_service:
+        name: consul
+        state: reloaded
 
     - name: Verify service is registered
       ansible.builtin.uri:
@@ -158,8 +159,3 @@
         state: restarted
         enabled: true
 
-  handlers:
-    - name: restart consul
-      ansible.builtin.systemd_service:
-        name: consul
-        state: restarted
