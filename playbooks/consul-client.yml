@@ -1,5 +1,5 @@
 - name: Configure consul client
-  hosts: database:webservers:loadbalancers
+  hosts: databases:webservers:loadbalancers
   become: true
   vars:
     consul_version: "2.1.1"
