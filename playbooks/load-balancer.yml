@@ -3,7 +3,7 @@
   become: true
   vars:
     service_name: "birdwatching-load-balancer"
-    service_port: 80
+    service_port: 443
     service_tags: []
     service_version: "latest"
     environment_name: "dev"
