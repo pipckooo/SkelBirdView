@@ -27,6 +27,15 @@ pipeline {
             }
         }
 
+        stage("Execute Ansible pipeline for consul-clients") {
+            steps {
+                ansiblePlaybook credentialsId: 'jenkins-key',
+                                disableHostKeyChecking: true,
+                                inventory: 'playbooks/vars/inventory-aws_ec2.yml',
+                                playbook: 'playbooks/consul-client.yml'
+            }
+        }
+
         stage("Execute Ansible pipeline for DB") {
             steps {
                 ansiblePlaybook credentialsId: 'jenkins-key',

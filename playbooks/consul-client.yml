@@ -1,4 +1,4 @@
-- name: Configure consul server
+- name: Configure consul client
   hosts: database:webservers:loadbalancers
   become: true
   vars:
