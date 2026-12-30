@@ -209,3 +209,18 @@ resource "aws_vpc_security_group_egress_rule" "database-egress" {
 
   ip_protocol = "-1"
 }
+
+resource "aws_vpc_security_group_ingress_rule" "consul-lan" {
+  for_each = local.consul_lan_rules
+
+  security_group_id = {
+    lb  = aws_security_group.lb-sg.id
+    web = aws_security_group.web-sg.id
+    db  = aws_security_group.database-sg.id
+  }[each.value.sg]
+
+  cidr_ipv4   = data.aws_vpc.app.cidr_block
+  from_port   = 8301
+  to_port     = 8301
+  ip_protocol = each.value.protocol
+}
