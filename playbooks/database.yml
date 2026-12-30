@@ -2,6 +2,12 @@
 - name: Configure database
   hosts: databases
   become: true
+  vars:
+    service_name: "birdwatching-database"
+    service_port: 3306
+    service_tags: []
+    service_version: "latest"
+    environment_name: "dev"
   tasks:
     - name: Look Up Secrets
       ansible.builtin.set_fact:
@@ -78,6 +84,27 @@
         login_user: "{{ DB_USER }}"
         login_password: "{{ DB_PASSWORD }}"
         login_unix_socket: /var/run/mysqld/mysqld.sock
+
+    - name: Deploy service registration
+      ansible.builtin.template:
+        src: service.j2
+        dest: "/etc/consul.d/{{ service_name }}.hcl"
+        owner: consul
+        group: consul
+        mode: '0640'
+      notify: reload consul
+
+    - name: Reload Consul before verifying the service
+      ansible.builtin.meta: flush_handlers
+
+    - name: Verify service is registered
+      ansible.builtin.uri:
+        url: "http://localhost:8500/v1/agent/service/{{ service_name }}"
+        status_code: 200
+      register: service_registration
+      until: service_registration.status == 200
+      retries: 5
+      delay: 3
 
     - name: Restart Datadog Agent
       ansible.builtin.systemd_service:
