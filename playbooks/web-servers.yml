@@ -13,6 +13,8 @@
     service_tags: []
     service_version: "latest"
     environment_name: "dev"
+    upstreams: [{ name: birdwatching-database, port: 3306 }]
+    DB_HOST: "127.0.0.1:3306"
 
   tasks:
     - name: Look Up Secrets
@@ -31,7 +33,6 @@
         DB_USER: "{{ JSON_DB_USER | ansible.builtin.from_json | community.general.json_query('BIRDWATCHING_DB_USER') }}"
         DB_NAME: "{{ JSON_DB_NAME | ansible.builtin.from_json | community.general.json_query('BIRDWATCHING_DB_NAME') }}"
         DB_PASSWORD: "{{ JSON_DB_PASSWORD | ansible.builtin.from_json | community.general.json_query('BIRDWATCHING_DB_PASSWORD') }}"
-        DB_HOST: "{{ lookup('env', 'DB_HOST') }}"
         AWS_ACCESS_KEY: "{{ JSON_AWS_ACCESS_KEY | ansible.builtin.from_json | community.general.json_query('AWS_ACCESS_KEY') }}"
         AWS_SECRET_KEY: "{{ JSON_AWS_SECRET_KEY | ansible.builtin.from_json | community.general.json_query('AWS_SECRET_KEY') }}"
         S3_BUCKET: "{{ JSON_S3_BUCKET | ansible.builtin.from_json | community.general.json_query('BIRDWATCHING_S3_BUCKET') }}"
@@ -124,13 +125,6 @@
         recurse: true
         mode: u=rwX,g=rX,o=rX
 
-    - name: Make sure service that starts run.py is started and enabled
-      systemd:
-        name: SkelBirdView.service
-        state: restarted
-        enabled: yes
-        daemon_reload: yes
-
     - name: Deploy service registration
       ansible.builtin.template:
         src: service.j2
@@ -153,9 +147,30 @@
       retries: 5
       delay: 3
 
+    - name: Deploy Envoy sidecar unit
+      ansible.builtin.template:
+        src: envoy.j2
+        dest: /etc/systemd/system/envoy-sidecar.service
+        mode: '0644'
+
+    - name: Start Envoy sidecar
+      ansible.builtin.systemd_service:
+        name: envoy-sidecar
+        state: restarted
+        enabled: true
+        daemon_reload: true
+
+    - name: Make sure service that starts run.py is started and enabled
+      systemd:
+        name: SkelBirdView.service
+        state: restarted
+        enabled: yes
+        daemon_reload: yes
+
     - name: Restart Datadog Agent
       ansible.builtin.systemd_service:
         name: datadog-agent
         state: restarted
         enabled: true
+
 

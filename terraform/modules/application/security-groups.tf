@@ -224,3 +224,19 @@ resource "aws_vpc_security_group_ingress_rule" "consul-lan" {
   to_port     = 8301
   ip_protocol = each.value.protocol
 }
+
+resource "aws_vpc_security_group_ingress_rule" "web-envoy" {
+  security_group_id            = aws_security_group.web-sg.id
+  referenced_security_group_id = aws_security_group.lb-sg.id
+  from_port                    = 21000
+  to_port                      = 21000
+  ip_protocol                  = "tcp"
+}
+
+resource "aws_vpc_security_group_ingress_rule" "database-envoy" {
+  security_group_id            = aws_security_group.database-sg.id
+  referenced_security_group_id = aws_security_group.web-sg.id
+  from_port                    = 21000
+  to_port                      = 21000
+  ip_protocol                  = "tcp"
+}

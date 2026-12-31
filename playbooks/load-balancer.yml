@@ -7,6 +7,7 @@
     service_tags: []
     service_version: "latest"
     environment_name: "dev"
+    upstreams: [{ name: birdwatching-web-server, port: 8000 }]
   tasks:
     - name: Look Up Secrets
       ansible.builtin.set_fact:
@@ -89,6 +90,19 @@
       until: service_registration.status == 200
       retries: 5
       delay: 3
+
+    - name: Deploy Envoy sidecar unit
+      ansible.builtin.template:
+        src: envoy.j2
+        dest: /etc/systemd/system/envoy-sidecar.service
+        mode: '0644'
+
+    - name: Start Envoy sidecar
+      ansible.builtin.systemd_service:
+        name: envoy-sidecar
+        state: restarted
+        enabled: true
+        daemon_reload: true
 
     - name: Restart Datadog Agent
       ansible.builtin.systemd_service:

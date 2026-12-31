@@ -13,6 +13,8 @@
     consul_bind_addr: "{{ ansible_default_ipv4.address }}"
     consul_bootstrap_expect: 3
     consul_retry_join: "{{ groups['consulservers'] }}"
+    envoy_version: "1.39.6"
+    envoy_checksum: "sha256:116ef1d0d4e0685bbb0749134aa84ebd6d56a37c568ce6418f1242138d9d10cf"
   tasks:
 
     - name: Parse the consul variables
@@ -85,7 +87,15 @@
         enabled: true
         state: started
         daemon_reload: true
-        
+
+    - name: Install Envoy binary
+      ansible.builtin.get_url:
+        url: "https://github.com/envoyproxy/envoy/releases/download/v{{ envoy_version }}/envoy-{{ envoy_version }}-linux-x86_64"
+        dest: /usr/local/bin/envoy
+        checksum: "{{ envoy_checksum }}"
+        owner: root
+        group: root
+        mode: '0755'
   handlers:
     - name: restart consul
       ansible.builtin.systemd_service:
