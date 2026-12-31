@@ -8,6 +8,13 @@
       - python3
       - python3-pip
       - python3-venv
+    service_name: "birdwatching-web-server"
+    service_port: 8000
+    service_tags: []
+    service_version: "latest"
+    environment_name: "dev"
+    upstreams: [{ name: birdwatching-database, port: 3306 }]
+    DB_HOST: "127.0.0.1:3306"
 
   tasks:
     - name: Look Up Secrets
@@ -26,7 +33,6 @@
         DB_USER: "{{ JSON_DB_USER | ansible.builtin.from_json | community.general.json_query('BIRDWATCHING_DB_USER') }}"
         DB_NAME: "{{ JSON_DB_NAME | ansible.builtin.from_json | community.general.json_query('BIRDWATCHING_DB_NAME') }}"
         DB_PASSWORD: "{{ JSON_DB_PASSWORD | ansible.builtin.from_json | community.general.json_query('BIRDWATCHING_DB_PASSWORD') }}"
-        DB_HOST: "{{ lookup('env', 'DB_HOST') }}"
         AWS_ACCESS_KEY: "{{ JSON_AWS_ACCESS_KEY | ansible.builtin.from_json | community.general.json_query('AWS_ACCESS_KEY') }}"
         AWS_SECRET_KEY: "{{ JSON_AWS_SECRET_KEY | ansible.builtin.from_json | community.general.json_query('AWS_SECRET_KEY') }}"
         S3_BUCKET: "{{ JSON_S3_BUCKET | ansible.builtin.from_json | community.general.json_query('BIRDWATCHING_S3_BUCKET') }}"
@@ -56,15 +62,6 @@
       ansible.builtin.template:
         src:  ./templates/env_templates
         dest: /home/jenkins/application/web-servers/.env
-      vars:
-        DB_USER: "{{ DB_USER }}"
-        DB_NAME: "{{ DB_NAME }}"
-        DB_PASSWORD: "{{ DB_PASSWORD }}"
-        DB_HOST: "{{ DB_HOST }}"
-        AWS_ACCESS_KEY: "{{ AWS_ACCESS_KEY }}"
-        AWS_SECRET_KEY: "{{ AWS_SECRET_KEY }}"
-        S3_BUCKET: "{{ S3_BUCKET }}"
-        SECRET_KEY: "{{ SECRET_KEY }}"
 
     - name: Manually create the initial virtualenv
       command:
@@ -119,6 +116,41 @@
         recurse: true
         mode: u=rwX,g=rX,o=rX
 
+    - name: Deploy service registration
+      ansible.builtin.template:
+        src: service.j2
+        dest: "/etc/consul.d/{{ service_name }}.hcl"
+        owner: consul
+        group: consul
+        mode: '0640'
+
+    - name: Reload Consul before verifying the service
+      ansible.builtin.systemd_service:
+        name: consul
+        state: reloaded
+
+    - name: Verify service is registered
+      ansible.builtin.uri:
+        url: "http://localhost:8500/v1/agent/service/{{ service_name }}"
+        status_code: 200
+      register: service_registration
+      until: service_registration.status == 200
+      retries: 5
+      delay: 3
+
+    - name: Deploy Envoy sidecar unit
+      ansible.builtin.template:
+        src: envoy.j2
+        dest: /etc/systemd/system/envoy-sidecar.service
+        mode: '0644'
+
+    - name: Start Envoy sidecar
+      ansible.builtin.systemd_service:
+        name: envoy-sidecar
+        state: restarted
+        enabled: true
+        daemon_reload: true
+
     - name: Make sure service that starts run.py is started and enabled
       systemd:
         name: SkelBirdView.service
@@ -131,3 +163,5 @@
         name: datadog-agent
         state: restarted
         enabled: true
+
+

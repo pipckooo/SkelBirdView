@@ -1,0 +1,27 @@
+service {
+  name = "{{ service_name }}"
+  port = {{ service_port }}
+  tags = {{ service_tags | default([]) | to_json }}
+
+  meta = {
+    version = "{{ service_version }}"
+    environment = "{{ environment_name }}"
+  }
+
+  check {
+    tcp      = "localhost:{{ service_port }}"
+    interval = "10s"
+    timeout  = "3s"
+  }
+  connect {
+    sidecar_service {
+      proxy {
+        upstreams = [
+{% for u in upstreams | default([]) %}
+          { destination_name = "{{ u.name }}", local_bind_port = {{ u.port }} },
+{% endfor %}
+        ]
+      }
+    }
+  }
+}
